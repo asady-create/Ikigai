@@ -59,7 +59,7 @@ function todayParts() {
 }
 
 const selectClass =
-  "flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 text-sm text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30";
+  "flex h-11 min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 text-base text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30 sm:text-sm";
 
 /** Width of the spine gutter so the vertical arrow and color marks share one center. */
 const SPINE_GUTTER = "w-12 sm:w-14";
@@ -266,11 +266,11 @@ function EventRow({
       )}
     >
       <div className="flex items-start gap-0">
-        <div className="flex w-8 shrink-0 justify-center pt-2">
+        <div className="flex w-11 shrink-0 justify-center pt-1">
           <button
             type="button"
             className={cn(
-              "rounded p-1 text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]",
+              "inline-flex size-11 items-center justify-center rounded text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]",
               editing
                 ? "cursor-not-allowed opacity-30"
                 : "cursor-grab touch-none active:cursor-grabbing"
@@ -281,7 +281,7 @@ function EventRow({
             {...attributes}
             {...listeners}
           >
-            <GripVertical className="size-4" />
+            <GripVertical className="size-5" />
           </button>
         </div>
 
@@ -309,7 +309,7 @@ function EventRow({
                 value={event.title}
                 onChange={(e) => onPatch({ title: e.target.value })}
                 aria-label="Event title"
-                className="h-9"
+                className="h-11"
               />
               <select
                 className={selectClass}
@@ -343,27 +343,27 @@ function EventRow({
               type="button"
               onClick={onSelect}
               className={cn(
-                "w-full py-0.5 text-left",
+                "min-h-11 w-full py-2 text-left",
                 "cursor-grab touch-none active:cursor-grabbing"
               )}
               {...listeners}
             >
-              <span className="block truncate text-sm font-medium text-[var(--foreground)]">
+              <span className="block break-words text-sm font-medium text-[var(--foreground)]">
                 {event.title}
               </span>
-              <span className="text-[10px] text-[var(--muted)]">
+              <span className="text-xs text-[var(--muted)]">
                 {formatShortDate(event.date)} · {meta.label}
               </span>
             </button>
           )}
         </div>
 
-        <div className="mt-1 flex shrink-0 items-center gap-0.5">
+        <div className="mt-0.5 grid shrink-0 grid-cols-2">
           <button
             type="button"
             onClick={onMoveUp}
             disabled={!canUp || editing}
-            className="rounded p-1 text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-25"
+            className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-25"
             aria-label="Move up"
             title="Move up"
           >
@@ -373,7 +373,7 @@ function EventRow({
             type="button"
             onClick={onMoveDown}
             disabled={!canDown || editing}
-            className="rounded p-1 text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-25"
+            className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-25"
             aria-label="Move down"
             title="Move down"
           >
@@ -383,7 +383,7 @@ function EventRow({
             <button
               type="button"
               onClick={onEdit}
-              className="rounded p-1.5 text-[var(--muted)] hover:text-[var(--foreground)]"
+              className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--foreground)]"
               aria-label="Edit event"
               title="Edit"
             >
@@ -393,7 +393,7 @@ function EventRow({
             <button
               type="button"
               onClick={onDoneEdit}
-              className="rounded p-1.5 text-[var(--muted)] hover:text-[var(--foreground)]"
+              className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--foreground)]"
               aria-label="Close editor"
             >
               <X className="size-3.5" />
@@ -402,7 +402,7 @@ function EventRow({
           <button
             type="button"
             onClick={onDelete}
-            className="rounded p-1.5 text-[var(--muted)] hover:text-red-600"
+            className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] hover:text-red-600"
             aria-label="Delete event"
             title="Delete"
           >
@@ -438,8 +438,7 @@ export function TimelinePage() {
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      // Require a small movement so clicks still open/edit
-      activationConstraint: { distance: 6 },
+      activationConstraint: { distance: 8 },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
@@ -650,7 +649,7 @@ export function TimelinePage() {
               type="button"
               onClick={() => setFilter("all")}
               className={cn(
-                "rounded-md border px-2.5 py-1 text-xs font-medium transition",
+                "tap-target inline-flex items-center rounded-md border px-3 text-xs font-medium transition",
                 filter === "all"
                   ? "border-[var(--foreground)] bg-[var(--foreground)] text-white"
                   : "border-[var(--border)] text-[var(--muted)]"
@@ -666,7 +665,7 @@ export function TimelinePage() {
                   setFilter((prev) => (prev === a.id ? "all" : a.id))
                 }
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition",
+                  "tap-target inline-flex items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition",
                   filter === a.id
                     ? "border-transparent text-white"
                     : "border-[var(--border)] bg-[var(--surface)]"
@@ -720,13 +719,13 @@ export function TimelinePage() {
                             type="color"
                             value={editColor}
                             onChange={(e) => setEditColor(e.target.value)}
-                            className="h-8 w-10 cursor-pointer rounded border border-[var(--border)] bg-transparent"
+                            className="h-11 w-12 cursor-pointer rounded border border-[var(--border)] bg-transparent"
                             aria-label="Color"
                           />
                           <Input
                             value={editLabel}
                             onChange={(e) => setEditLabel(e.target.value)}
-                            className="h-8 flex-1"
+                            className="h-11 min-w-0 flex-1"
                             aria-label="Area name"
                           />
                           <Button size="sm" variant="accent" onClick={saveEditArea}>
@@ -752,7 +751,7 @@ export function TimelinePage() {
                           <button
                             type="button"
                             onClick={() => startEditArea(a)}
-                            className="rounded p-1.5 text-[var(--muted)] hover:text-[var(--foreground)]"
+                            className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--foreground)]"
                             aria-label={`Edit ${a.label}`}
                           >
                             <Pencil className="size-3.5" />
@@ -761,7 +760,7 @@ export function TimelinePage() {
                             type="button"
                             onClick={() => removeArea(a.id)}
                             disabled={timelineAreas.length <= 1}
-                            className="rounded p-1.5 text-[var(--muted)] hover:text-red-600 disabled:opacity-30"
+                            className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] hover:text-red-600 disabled:opacity-30"
                             aria-label={`Remove ${a.label}`}
                           >
                             <Trash2 className="size-3.5" />
@@ -793,7 +792,7 @@ export function TimelinePage() {
                         type="color"
                         value={newAreaColor}
                         onChange={(e) => setNewAreaColor(e.target.value)}
-                        className="h-10 w-12 cursor-pointer rounded border border-[var(--border)] bg-transparent"
+                        className="h-11 w-12 cursor-pointer rounded border border-[var(--border)] bg-transparent"
                       />
                       <div className="flex flex-wrap gap-1">
                         {AREA_COLOR_PRESETS.map((c) => (
@@ -802,7 +801,7 @@ export function TimelinePage() {
                             type="button"
                             onClick={() => setNewAreaColor(c)}
                             className={cn(
-                              "size-5 rounded-full border",
+                              "size-11 rounded-full border",
                               newAreaColor === c
                                 ? "border-[var(--foreground)]"
                                 : "border-transparent"
@@ -1022,7 +1021,7 @@ export function TimelinePage() {
                 <button
                   type="button"
                   onClick={() => setEditingId(selected.id)}
-                  className="rounded p-1.5 text-[var(--muted)] transition hover:text-[var(--foreground)]"
+                  className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] transition hover:text-[var(--foreground)]"
                   aria-label="Edit event"
                 >
                   <Pencil className="size-4" />
@@ -1030,7 +1029,7 @@ export function TimelinePage() {
                 <button
                   type="button"
                   onClick={() => removeEvent(selected.id)}
-                  className="rounded p-1.5 text-[var(--muted)] transition hover:text-red-600"
+                  className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] transition hover:text-red-600"
                   aria-label="Delete event"
                 >
                   <Trash2 className="size-4" />

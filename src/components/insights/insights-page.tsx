@@ -109,7 +109,7 @@ function IntersectionDiagram({
           type="button"
           onClick={() => onSelect(h.id)}
           className={cn(
-            "absolute z-10 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm transition sm:text-xs",
+            "absolute z-10 min-h-11 min-w-11 rounded-full px-3 py-2 text-[11px] font-semibold shadow-sm transition sm:text-xs",
             h.style,
             active === h.id
               ? "bg-[var(--accent)] text-white ring-2 ring-[var(--accent)]/30"
@@ -306,7 +306,7 @@ export function InsightsPage() {
                         setEditingId(idea.id);
                         setEditText(idea.text);
                       }}
-                      className="min-w-0 flex-1 text-left text-sm leading-relaxed text-[var(--foreground)]"
+                      className="min-h-11 min-w-0 flex-1 text-left text-sm leading-relaxed text-[var(--foreground)]"
                     >
                       {idea.text}
                       <span className="mt-1 block text-[10px] tracking-wide text-[var(--muted)] uppercase">
@@ -316,7 +316,7 @@ export function InsightsPage() {
                     <button
                       type="button"
                       onClick={() => removeIdea(idea.id)}
-                      className="shrink-0 rounded p-1 text-[var(--muted)] opacity-60 transition hover:text-red-600 group-hover:opacity-100"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded text-[var(--muted)] opacity-80 transition hover:text-red-600"
                       aria-label="Remove idea"
                     >
                       <Trash2 className="size-3.5" />
@@ -329,7 +329,7 @@ export function InsightsPage() {
         </ul>
 
         <form
-          className="mt-4 flex gap-2"
+          className="mt-4 flex flex-col gap-2 sm:flex-row"
           onSubmit={(e) => {
             e.preventDefault();
             addManual();
@@ -354,7 +354,7 @@ export function InsightsPage() {
             type="button"
             onClick={() => setActive(c.id)}
             className={cn(
-              "rounded-md border px-2.5 py-1 text-xs font-medium transition",
+              "tap-target inline-flex items-center rounded-md border px-3 text-xs font-medium transition",
               active === c.id
                 ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
                 : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"

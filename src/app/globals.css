@@ -24,6 +24,10 @@
   --font-sans: var(--font-dm-sans);
   --font-display: var(--font-syne);
   --font-mono: var(--font-geist-mono);
+  --spacing-safe-t: env(safe-area-inset-top, 0px);
+  --spacing-safe-b: env(safe-area-inset-bottom, 0px);
+  --spacing-safe-l: env(safe-area-inset-left, 0px);
+  --spacing-safe-r: env(safe-area-inset-right, 0px);
 }
 
 .font-display {
@@ -33,6 +37,7 @@
 
 html {
   color-scheme: light;
+  overflow-x: clip;
 }
 
 body {
@@ -40,6 +45,16 @@ body {
   color: var(--foreground);
   font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@layer utilities {
+  .tap-target {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
 }
 
 ::selection {

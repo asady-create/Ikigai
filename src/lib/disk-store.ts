@@ -1,26 +1,28 @@
 /**
  * Server-side file store — data lives on disk in the project folder.
  * Path: <project>/data/ikigai-store.json
- *
- * Every write:
- * 1) Rotates a previous backup (ikigai-store.prev.json)
- * 2) Keeps a small history (ikigai-store.bak-*.json)
- * 3) Merges via protectAgainstLoss so reloads cannot wipe content
  */
 
 import { promises as fs } from "fs";
 import path from "path";
-import type { AppData } from "./types";
-import { DEFAULT_NOTE_TAGS } from "./types";
+import type { AppData, Quote } from "./types";
 import { DEFAULT_TIMELINE_AREAS } from "./timeline";
 import {
-  EMPTY_APP_DATA,
-  protectAgainstLoss,
-} from "./data-safety";
+  isSeedOnlyQuotes,
+  mergeQuotes,
+  normalizeActivityData,
+  normalizeBuildingData,
+  normalizeDailyItemNotes,
+  normalizeHabitsLog,
+  normalizeQuotes,
+  normalizeReadingData,
+  SEED_QUOTES,
+} from "./daily";
+import { normalizeGrowthPractice } from "./growth-practice";
+import { normalizeCurrentFocus } from "./current-focus";
 
 export const DISK_FILENAME = "ikigai-store.json";
-export const PREV_FILENAME = "ikigai-store.prev.json";
-const MAX_HISTORY = 5;
+export const QUOTES_LIBRARY_FILENAME = "quotes-library.json";
 
 export function getDataDir(): string {
   return path.join(process.cwd(), "data");
@@ -30,28 +32,89 @@ export function getStorePath(): string {
   return path.join(getDataDir(), DISK_FILENAME);
 }
 
-export function getPrevPath(): string {
-  return path.join(getDataDir(), PREV_FILENAME);
+export function getQuotesLibraryPath(): string {
+  return path.join(getDataDir(), QUOTES_LIBRARY_FILENAME);
 }
 
-const EMPTY: AppData = {
-  ...EMPTY_APP_DATA,
-  timelineAreas: DEFAULT_TIMELINE_AREAS.map((a) => ({ ...a })),
-  noteTags: [...DEFAULT_NOTE_TAGS],
-};
+async function readQuotesLibrary(): Promise<Quote[]> {
+  try {
+    const raw = await fs.readFile(getQuotesLibraryPath(), "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    const list = Array.isArray(parsed)
+      ? parsed
+      : parsed && typeof parsed === "object"
+        ? (parsed as { quotes?: unknown }).quotes
+        : null;
+    return Array.isArray(list) ? normalizeQuotes(list) : [];
+  } catch {
+    return [];
+  }
+}
 
-function normalizeDisk(parsed: Partial<AppData>): AppData {
+async function writeQuotesLibrary(quotes: Quote[]): Promise<void> {
+  if (isSeedOnlyQuotes(quotes)) return;
+  try {
+    await fs.mkdir(getDataDir(), { recursive: true });
+    await fs.writeFile(
+      getQuotesLibraryPath(),
+      JSON.stringify(quotes, null, 2),
+      "utf8"
+    );
+  } catch (err) {
+    console.warn("[ikigai] Failed to write quotes library", err);
+  }
+}
+
+function normalizeDiskData(parsed: Partial<AppData>): AppData {
+  const habits = normalizeHabitsLog(parsed.habits);
+  const reading = normalizeReadingData(
+    parsed.readingBooks,
+    parsed.readingLog,
+    habits
+  );
+  const building = normalizeBuildingData(
+    parsed.buildingProjects,
+    parsed.buildingLog
+  );
+  const activityData = normalizeActivityData(
+    parsed.activities,
+    parsed.activitiesUpdatedAt,
+    parsed.activityLog,
+    habits
+  );
   return {
-    ...EMPTY,
-    ...parsed,
     map: parsed.map ?? null,
     notes: parsed.notes ?? [],
     insights: parsed.insights ?? [],
     timeline: parsed.timeline ?? [],
     timelineAreas:
-      parsed.timelineAreas ??
-      DEFAULT_TIMELINE_AREAS.map((a) => ({ ...a })),
-    noteTags: parsed.noteTags ?? [...DEFAULT_NOTE_TAGS],
+      parsed.timelineAreas ?? DEFAULT_TIMELINE_AREAS.map((a) => ({ ...a })),
+    quotes:
+      Array.isArray(parsed.quotes) && parsed.quotes.length > 0
+        ? normalizeQuotes(parsed.quotes)
+        : SEED_QUOTES.map((q) => ({ ...q })),
+    habits,
+    activities: activityData.activities,
+    activitiesUpdatedAt: activityData.activitiesUpdatedAt,
+    activityLog: activityData.activityLog,
+    readingBooks: reading.books,
+    readingLog: reading.log,
+    readingNotes: normalizeDailyItemNotes(
+      parsed.readingNotes,
+      reading.log,
+      reading.aliases
+    ),
+    buildingProjects: building.projects,
+    buildingLog: building.log,
+    buildingNotes: normalizeDailyItemNotes(
+      parsed.buildingNotes,
+      building.log,
+      building.aliases
+    ),
+    currentFocus: normalizeCurrentFocus(parsed.currentFocus),
+    aiReflection: parsed.aiReflection ?? null,
+    growthPractice: normalizeGrowthPractice(parsed.growthPractice),
+    noteTags: parsed.noteTags,
     revision: parsed.revision ?? 0,
   };
 }
@@ -60,7 +123,14 @@ export async function readDiskStore(): Promise<AppData | null> {
   try {
     const raw = await fs.readFile(getStorePath(), "utf8");
     const parsed = JSON.parse(raw) as Partial<AppData>;
-    return normalizeDisk(parsed);
+    const data = normalizeDiskData(parsed);
+    if (isSeedOnlyQuotes(data.quotes)) {
+      const library = await readQuotesLibrary();
+      if (!isSeedOnlyQuotes(library)) {
+        data.quotes = mergeQuotes(library, data.quotes);
+      }
+    }
+    return data;
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === "ENOENT") return null;
@@ -69,81 +139,35 @@ export async function readDiskStore(): Promise<AppData | null> {
   }
 }
 
-async function rotateHistory(dir: string, currentRaw: string): Promise<void> {
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const historyPath = path.join(dir, `ikigai-store.bak-${stamp}.json`);
-  try {
-    await fs.writeFile(historyPath, currentRaw, "utf8");
-  } catch (err) {
-    console.warn("[ikigai] Failed to write history backup", err);
-    return;
-  }
-
-  try {
-    const files = (await fs.readdir(dir))
-      .filter((f) => f.startsWith("ikigai-store.bak-") && f.endsWith(".json"))
-      .sort();
-    const excess = files.length - MAX_HISTORY;
-    for (let i = 0; i < excess; i++) {
-      await fs.unlink(path.join(dir, files[i]!)).catch(() => {});
-    }
-  } catch {
-    /* ignore cleanup errors */
-  }
-}
-
-async function backupCurrent(dir: string): Promise<void> {
-  const store = getStorePath();
-  try {
-    const raw = await fs.readFile(store, "utf8");
-    await fs.writeFile(getPrevPath(), raw, "utf8");
-    await rotateHistory(dir, raw);
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException).code;
-    if (code !== "ENOENT") {
-      console.warn("[ikigai] Failed to backup disk store", err);
-    }
-  }
-}
-
-/**
- * Safe write: backup → protect against loss → atomic rename.
- */
-export async function writeDiskStore(
-  data: AppData,
-  opts: { force?: boolean } = {}
-): Promise<{ data: AppData; protected: boolean; reason?: string }> {
+export async function writeDiskStore(data: AppData): Promise<void> {
   const dir = getDataDir();
   await fs.mkdir(dir, { recursive: true });
 
   const existing = await readDiskStore();
-  const result = opts.force
-    ? { data, protected: false as boolean, reason: undefined as string | undefined }
-    : protectAgainstLoss(existing, data);
-
-  await backupCurrent(dir);
-
-  const tmp = `${getStorePath()}.tmp`;
-  const json = JSON.stringify(result.data, null, 2);
-  await fs.writeFile(tmp, json, "utf8");
-  await fs.rename(tmp, getStorePath());
-
-  if (result.protected) {
+  let next = data;
+  if (existing && isSeedOnlyQuotes(data.quotes) && !isSeedOnlyQuotes(existing.quotes)) {
+    next = {
+      ...data,
+      quotes: mergeQuotes(existing.quotes, data.quotes),
+    };
     console.warn(
-      `[ikigai] Disk write protected (${result.reason ?? "merged"}) — existing content kept where needed.`
+      "[ikigai] Kept existing quote library — incoming save only had seed quotes."
     );
   }
 
-  return result;
+  if (!isSeedOnlyQuotes(next.quotes)) {
+    await writeQuotesLibrary(next.quotes);
+  } else if (existing && !isSeedOnlyQuotes(existing.quotes)) {
+    await writeQuotesLibrary(existing.quotes);
+  }
+
+  const tmp = `${getStorePath()}.tmp`;
+  const json = JSON.stringify(next, null, 2);
+  await fs.writeFile(tmp, json, "utf8");
+  await fs.rename(tmp, getStorePath());
 }
 
 export async function clearDiskStore(): Promise<void> {
-  // Keep a final backup before clearing
-  try {
-    await backupCurrent(getDataDir());
-  } catch {
-    /* ignore */
-  }
   try {
     await fs.unlink(getStorePath());
   } catch (err) {

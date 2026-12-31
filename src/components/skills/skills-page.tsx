@@ -114,7 +114,7 @@ function LevelSelect({
         id={id}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
+        className="flex h-11 min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-base text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30 sm:text-sm"
       >
         {[1, 2, 3, 4, 5].map((n) => (
           <option key={n} value={n}>
@@ -182,7 +182,7 @@ function SkillItemCard({
                 <button
                   type="button"
                   onClick={() => setExpanded((v) => !v)}
-                  className="mt-1 text-xs font-medium text-[var(--accent)] hover:underline"
+                  className="mt-1 inline-flex min-h-11 items-center text-xs font-medium text-[var(--accent)] hover:underline"
                 >
                   {expanded ? "Show less" : "Show more"}
                 </button>
@@ -196,7 +196,7 @@ function SkillItemCard({
           <button
             type="button"
             onClick={onEdit}
-            className="rounded p-1.5 text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+            className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
             aria-label={`Edit ${skill.name}`}
           >
             <Pencil className="size-4" />
@@ -204,7 +204,7 @@ function SkillItemCard({
           <button
             type="button"
             onClick={onRemove}
-            className="rounded p-1.5 text-[var(--muted)] transition hover:text-red-600"
+            className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] transition hover:text-red-600"
             aria-label={`Remove ${skill.name}`}
           >
             <Trash2 className="size-4" />
@@ -242,7 +242,7 @@ function SkillFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--foreground)]/30 p-4 sm:items-center"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-[var(--foreground)]/30 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-[max(1rem,env(safe-area-inset-top,0px))] sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="skill-form-title"
@@ -273,7 +273,7 @@ function SkillFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-[var(--muted)] hover:bg-[var(--surface-2)]"
+            className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] hover:bg-[var(--surface-2)]"
             aria-label="Close"
           >
             <X className="size-4" />
@@ -324,7 +324,7 @@ function SkillFormModal({
               onChange={(e) =>
                 setDraft({ ...draft, type: e.target.value as SkillType })
               }
-              className="flex h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm capitalize text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
+              className="flex h-11 min-h-11 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-base capitalize text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30 sm:text-sm"
             >
               {SKILL_TYPES.map((t) => (
                 <option key={t} value={t} className="capitalize">
@@ -567,7 +567,7 @@ export function SkillsPage() {
       </header>
 
       <div
-        className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1"
+        className="grid w-full grid-cols-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1 sm:inline-flex sm:w-auto"
         role="tablist"
         aria-label="Skills view"
       >
@@ -577,7 +577,7 @@ export function SkillsPage() {
           aria-selected={tab === "portfolio"}
           onClick={() => setTab("portfolio")}
           className={cn(
-            "rounded-md px-3.5 py-1.5 text-sm font-medium transition",
+            "min-h-11 rounded-md px-3 py-1.5 text-sm font-medium transition sm:px-3.5",
             tab === "portfolio"
               ? "bg-[var(--accent-soft)] text-[var(--accent)]"
               : "text-[var(--muted)] hover:text-[var(--foreground)]"
@@ -594,7 +594,7 @@ export function SkillsPage() {
           aria-selected={tab === "roadmap"}
           onClick={() => setTab("roadmap")}
           className={cn(
-            "rounded-md px-3.5 py-1.5 text-sm font-medium transition",
+            "min-h-11 rounded-md px-3 py-1.5 text-sm font-medium transition sm:px-3.5",
             tab === "roadmap"
               ? "bg-[var(--accent-soft)] text-[var(--accent)]"
               : "text-[var(--muted)] hover:text-[var(--foreground)]"

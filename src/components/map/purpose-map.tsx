@@ -177,7 +177,7 @@ export function PurposeMapPage() {
               <button
                 type="button"
                 onClick={() => removeValue(value)}
-                className="rounded text-[var(--muted)] transition hover:text-red-600"
+                className="inline-flex size-11 items-center justify-center rounded text-[var(--muted)] transition hover:text-red-600"
                 aria-label={`Remove ${value}`}
               >
                 <X className="size-3.5" />

@@ -278,7 +278,7 @@ export function IkigaiCanvas({ map, onChange, onBlurSave }: IkigaiCanvasProps) {
             onBlurSave?.();
           }}
           placeholder={CENTER_PROMPT.placeholder}
-          className="mt-2 min-h-[100px] w-full resize-y rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm leading-relaxed"
+          className="mt-2 min-h-[100px] w-full resize-y rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-base leading-relaxed sm:text-sm"
         />
       </div>
 
@@ -299,7 +299,7 @@ export function IkigaiCanvas({ map, onChange, onBlurSave }: IkigaiCanvasProps) {
               onChange={(e) => onChange(activePrompt.field, e.target.value)}
               onBlur={() => onBlurSave?.()}
               placeholder={activePrompt.placeholder}
-              className="min-h-[120px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm leading-relaxed"
+              className="min-h-[120px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-base leading-relaxed sm:text-sm"
             />
           </motion.div>
         )}

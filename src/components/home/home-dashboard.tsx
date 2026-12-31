@@ -10,6 +10,8 @@ import { downloadMarkdown } from "@/lib/storage";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { CurrentFocusCard } from "./current-focus-card";
+import { DataBackupCard } from "./data-backup-card";
 
 const ANDREESSEN_QUOTE =
   "The world is a very malleable place. If you know what you want, and you go for it with maximum energy and drive and passion, the world will often reconfigure itself around you much more quickly and easily than you would think.";
@@ -99,7 +101,7 @@ export function HomeDashboard() {
           transition={{ delay: 0.05, duration: 0.45 }}
           className="mt-5 max-w-2xl border-l-2 border-[var(--accent)] pl-5 sm:pl-6"
         >
-          <p className="font-display text-xl leading-snug font-semibold tracking-tight text-[var(--foreground)] sm:text-2xl sm:leading-snug">
+          <p className="font-display text-xl leading-snug font-semibold tracking-tight break-words text-[var(--foreground)] sm:text-2xl sm:leading-snug">
             {ANDREESSEN_QUOTE}
           </p>
           <footer className="mt-4 text-sm text-[var(--muted)]">
@@ -110,9 +112,9 @@ export function HomeDashboard() {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="mt-8 flex flex-wrap gap-3"
+          className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
         >
-          <Button asChild size="lg" variant="accent">
+          <Button asChild size="lg" variant="accent" className="w-full whitespace-normal sm:w-auto sm:whitespace-nowrap">
             <Link href={next?.href ?? "/map"}>
               {progress.filled === 0
                 ? "Start your map"
@@ -122,24 +124,45 @@ export function HomeDashboard() {
               <ArrowRight />
             </Link>
           </Button>
+          <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
+            <Link href="/daily">
+              Open Daily
+              <ArrowRight />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
+            <Link href="/reflect">
+              Reflect on Ikigai
+              <ArrowRight />
+            </Link>
+          </Button>
           {map && (
             <Button
               size="lg"
               variant="secondary"
-              onClick={() => downloadMarkdown()}
+              className="w-full sm:w-auto"
+              onClick={() => downloadMarkdown(data)}
             >
               <Download />
-              Export
+              Export markdown
             </Button>
           )}
         </motion.div>
       </section>
 
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.22 }}
+      >
+        <CurrentFocusCard />
+      </motion.section>
+
       {/* Classic ikigai — graphical reference before prompts */}
       <motion.section
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.22 }}
+        transition={{ delay: 0.26 }}
         className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-6 sm:px-6 sm:py-8"
       >
         <IkigaiDiagramStatic />
@@ -156,7 +179,7 @@ export function HomeDashboard() {
       <motion.section
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.28 }}
+        transition={{ delay: 0.3 }}
         className="space-y-3"
       >
         <div className="flex items-baseline justify-between gap-3">
@@ -175,7 +198,7 @@ export function HomeDashboard() {
               <li key={s.key}>
                 <Link
                   href={s.href}
-                  className="flex items-center gap-3 py-3.5 transition hover:bg-[var(--surface)]/60"
+                  className="flex min-h-11 items-center gap-3 py-3.5 transition hover:bg-[var(--surface)]/60"
                 >
                   <span
                     className={cn(
@@ -211,7 +234,7 @@ export function HomeDashboard() {
             <h2 className="font-display text-sm font-semibold tracking-[0.14em] text-[var(--muted)] uppercase">
               Values
             </h2>
-            <Button asChild variant="ghost" className="h-auto px-0 py-0 text-sm">
+            <Button asChild variant="ghost" className="min-h-11 px-0 text-sm">
               <Link href="/map#values">
                 Edit
                 <ArrowRight />
@@ -244,7 +267,7 @@ export function HomeDashboard() {
           <p className="mt-3 text-base leading-relaxed text-[var(--foreground)]">
             {map.synthesis}
           </p>
-          <Button asChild variant="ghost" className="mt-3 px-0">
+          <Button asChild variant="ghost" className="mt-3 min-h-11 px-0">
             <Link href="/map#synthesis">
               Edit
               <ArrowRight />
@@ -258,7 +281,7 @@ export function HomeDashboard() {
           <h2 className="font-display text-sm font-semibold tracking-[0.14em] text-[var(--muted)] uppercase">
             Insights
           </h2>
-          <Button asChild variant="ghost" className="h-auto px-0 py-0 text-sm">
+          <Button asChild variant="ghost" className="min-h-11 px-0 text-sm">
             <Link href="/insights">
               Connection view
               <ArrowRight />
@@ -305,7 +328,7 @@ export function HomeDashboard() {
                 </li>
               ))}
           </ul>
-          <Button asChild variant="ghost" className="mt-3 px-0">
+          <Button asChild variant="ghost" className="mt-3 min-h-11 px-0">
             <Link href="/skills">
               Edit skills
               <ArrowRight />
@@ -313,6 +336,14 @@ export function HomeDashboard() {
           </Button>
         </section>
       )}
+
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.34 }}
+      >
+        <DataBackupCard />
+      </motion.section>
     </div>
   );
 }
